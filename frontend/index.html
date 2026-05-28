@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyTrack</title>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.min.css" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon/favicon-16x16.png">
+  <link rel="manifest" href="./assets/favicon/site.webmanifest">
+</head>
+
+<body>
+  	<!-- LOGIN SCREEN -->
+  	<div class="auth" id="authScreen">
+    <div class="auth-card">
+      <div class="brand auth-brand">
+        <div class="brand-logo">
+          <img src="assets/ST_logo_vector.png" alt="The StudyTrack Logo" height="42" />
+        </div>
+        <div class="brand-text">
+          <h1>StudyTrack</h1>
+          <p>Sign in to continue</p>
+        </div>
+      </div>
+
+      <form class="form" id="loginForm">
+        <label>
+          Email
+          <input
+            class="input"
+            id="loginEmail"
+            name="loginEmail"
+            type="email"
+            placeholder="you@school.edu"
+            autocomplete="email"
+            required
+          />
+        </label>
+
+        <label>
+          Password
+          <input
+            class="input"
+            id="loginPassword"
+            name="loginPassword"
+            type="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+
+        <button class="primary" type="submit">Log In</button>
+		<button class="secondary" type="button" id="btnShowRegister">Create Account</button>
+        <p class="muted small-text" id="loginMessage"></p>
+      </form>
+
+      <div class="auth-footer muted">
+        <p class="muted small-text">
+          Temp login: <strong>demo@studytrack.com</strong> / <strong>studytrack</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  	<!-- MAIN APP -->
+  	<div class="app hidden" id="appRoot">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="assets/ST_logo_vector.png" alt="The StudyTrack Logo" height="42" />
+        </div>
+        <div class="brand-text">
+          <h1>StudyTrack</h1>
+          <p>Deadline Tracker</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard" data-short="D">Dashboard</button>
+        <button class="nav-item" data-page="notifications" data-short="N">Notifications</button>
+        <button class="nav-item" data-page="courses" data-short="C">Courses</button>
+        <button class="nav-item" data-page="assignments" data-short="A">Assignments</button>
+        <button class="nav-item" data-page="planner" data-short="P">Study Planner</button>
+        <button class="nav-item" data-page="reports" data-short="R">Reports</button>
+        <button class="nav-item" data-page="settings" data-short="S">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="secondary" id="btnLogout" type="button">Log out</button>
+		<button class="secondary" id="btnSidebarCollapse" type="button">Collapse</button>
+        <small class="muted">v0.1 skeleton</small>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+			<button class="icon-btn sidebar-toggle" type="button" id="btnSidebarToggle" aria-label="Toggle sidebar">☰</button>
+			<div>
+				<div class="muted small-text" id="preferredNameDisplay"></div>
+          		<h2 id="pageTitle">Dashboard</h2>
+          		<p class="muted" id="pageSubtitle">Overview of what's due and what's at risk</p>
+		  	</div>
+        </div>
+
+        <div class="topbar-right">
+          <input class="search" type="search" placeholder="Search assignments..." />
+        </div>
+      </header>
+
+      <!-- Content Pages -->
+      <section class="content">
+		  
+        <!-- Dashboard -->
+        <div class="page" id="page-dashboard">
+			<div class="row" style="margin-bottom: 16px;">
+				<div class="card">
+					<div class="card-header wrap">
+						<h3>Quick Add</h3>
+						<div class="filters">
+							<button class="primary" type="button" id="btnQuickAdd">+ Quick Add</button>
+						</div>
+					</div>
+					<p class="muted" style="margin: 0;">Add a course or assignment.</p>
+				</div>
+			</div>
+            
+
+            <div class="grid">
+               <div class="card">
+              	<h3>Upcoming</h3>
+              	<ul class="list" id="upcomingList"></ul>
+            </div>
+
+                <div class="card">
+                    <h3>Overdue</h3>
+                    <ul class="list" id="overdueList"></ul>
+                </div>
+
+                <div class="card">
+                    <div class="card-header wrap">
+                        <h3 style="margin: 0;">Reminders</h3>
+                        <button class="secondary small nav-item" data-page="notifications">View All</button> <!-- Button redirects to notifs page -->
+                    </div>
+                    <ul class="list" id="reminderList"></ul>
+                </div>
+            </div>
+
+          <!-- Dashboard Calendar -->
+          <div class="card mt-16">
+            <div class="card-header wrap">
+              <h3>Calendar</h3>
+
+              <div class="filters">
+              	<label class="chip">
+                  <input type="checkbox" id="filterAssignments" checked />
+                  Assignments
+                </label>
+
+                <label class="chip">
+                  <input type="checkbox" id="filterSessions" checked />
+                  Study Sessions
+                </label>
+				
+				  <button class="secondary" type="button" id="btnExportICS">Export .ics</button>
+				  
+				  <label class="secondary" style="display: inline-flex; align-items: center; gap:8px; cursor: pointer;">Import .ics
+				  	<input type="file" id="icsFileInput" accept=".ics,text/calendar" style="display: none;">
+				  </label>
+				  
+              </div>
+            </div>
+
+            <div id="dashboardCalendar"></div>
+          </div>
+		</div>
+		  
+          <!-- Notifications Page -->
+          <div class="page hidden" id="page-notifications">
+              <div class="row">
+                  <div class="notifications-container" id="notificationsList">
+                  </div>
+              </div>
+          </div>
+
+        <!-- Courses -->
+        <div class="page hidden" id="page-courses">
+          <div class="row">
+            <div class="card">
+              <div class="card-header">
+                <h3>Your Courses</h3>
+                <button class="primary" id="btnAddCourse" type="button">+ Add Course</button>
+              </div>
+
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Course</th>
+                    <th>Instructor</th>
+                    <th>Term</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="coursesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assignments -->
+        <div class="page hidden" id="page-assignments">
+          <div class="row">
+            <div class="card">
+              <div class="card-header wrap">
+                <h3>Assignments</h3>
+
+                <div class="filters">
+                  <select id="courseFilter" class="select" aria-label="Filter by course">
+                    <option>All Courses</option>
+                  </select>
+
+                  <select id="statusFilter" class="select" aria-label="Filter by status">
+                    <option>All Statuses</option>
+                    <option>Not Started</option>
+                    <option>In Progress</option>
+                    <option>Submitted</option>
+                  </select>
+
+                  <select id ="sortAssignments" class="select" aria-label="Sort assignments">
+                    <option>Sort: Due Date</option>
+                    <option>Sort: Priority</option>
+                  </select>
+
+                  <button class="primary" id="btnAddAssignment" type="button">+ Add Assignment</button>
+                </div>
+              </div>
+
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Course</th>
+                    <th>Due</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="assignmentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Planner -->
+        <div class="page hidden" id="page-planner">
+          <div class="row">
+            <div class="card">
+              <div class="card-header">
+                <h3>Study Planner</h3>
+                <button class="primary" id="btnAddSession" type="button">+ Plan Session</button>
+              </div>
+
+              <div class="two-col">
+                <div>
+                  <h4>This Week</h4>
+                  <ul class="list" id="sessionList"></ul>
+                </div>
+
+                <div>
+                  <h4>Totals</h4>
+
+                  <div class="stats">
+                    <div class="stat">
+                      <div class="stat-value">3h 30m</div>
+                      <div class="muted">Planned</div>
+                    </div>
+
+                    <div class="stat">
+                      <div class="stat-value">2h 00m</div>
+                      <div class="muted">Completed</div>
+                    </div>
+                  </div>
+
+                  <div class="note muted">
+                    Later: connect this to “At-Risk” by comparing completed hours vs estimated hours.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports -->
+        <div class="page hidden" id="page-reports">
+          <div class="row">
+            <div class="card">
+              <h3>Reports</h3>
+              <p class="muted">Placeholder reports you'll generate from PostgreSQL queries.</p>
+              <ul class="bullets">
+                <li>Overdue assignments by course</li>
+                <li>Hours studied per week</li>
+                <li>At-risk assignments (due soon + low progress)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+          <div class="page hidden" id="page-settings">
+              <div class="row">
+
+                  <div class="card">
+                      <h3>Appearance</h3>
+                      <p class="muted" style="margin-bottom: 16px;">Choose your StudyTrack color scheme!</p>
+                      <div class="filters">
+                          <button class="action-btn" style="background: #151a2e; color: #e9ecff; border: 1px solid #5b7cfa;" onclick="setTheme('default')">Deep Blue</button>
+                          <button class="action-btn" style="background: #EBE3CF; color: #3A3A3A; border: 1px solid #72BEC6;" onclick="setTheme('light')">Light Mode</button>
+                          <button class="action-btn" style="background: #592A8A; color: #FEC923; border: 1px solid #FEC923;" onclick="setTheme('pirate')">Go Pirates</button>
+                      </div>
+                  </div>
+
+                  <div class="card mt-16">
+                      <h3>Preferences</h3>
+                      <form class="form">
+                          <label>
+                              Display Name
+                              <input class="input" id="settingsDisplayName" type="text" name="displayName" placeholder="Your name" />
+                          </label>
+                          <label>
+                              Default Reminder (hours before due)
+                              <input class="input" id="settingsReminderHours" type="number" name="defaultReminderHours" min="1" max="168" value="24" />
+                          </label>
+						  	<label>
+  								Time Format
+  								<select class="select" id="timeFormatSelect" name="timeFormatSelect">
+    							<option value="12">12-hour (1:00 PM)</option>
+    							<option value="24">24-hour (13:00)</option>
+ 		 						</select>
+							</label>
+                          <button class="primary" id="btnSaveSettings" type="button">Save</button>
+                      </form>
+                  </div>
+
+              </div>
+          </div>
+	
+		<!-- QUICK ADD MODAL -->
+		  <div class="modal hidden" id="quickAddModal" aria-hidden="true">
+  			<div class="modal-overlay" data-close="quickAddModal"></div>
+
+  			<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quickAddModalTitle">
+    			<div class="modal-header">
+      				<h3 id="quickAddModalTitle">Quick Add</h3>
+      				<button class="icon-btn" type="button" data-close="quickAddModal" aria-label="Close">✕</button>
+    			</div>
+
+    			<div class="form">
+      				<p class="muted" style="margin:0;">What would you like to add?</p>
+
+      				<div class="two-input" style="margin-top:10px;">
+        				<button class="primary" type="button" id="quickAddAssignment">+ Assignment</button>
+        				<button class="secondary" type="button" id="quickAddCourse">+ Course</button>
+      				</div>
+
+      				<div class="modal-actions">
+        				<button class="secondary" type="button" data-close="quickAddModal">Cancel</button>
+      				</div>
+    			</div>
+  			</div>
+		</div>
+		  
+		</section>
+
+      <footer class="footer muted">
+        	StudyTrack • Java + PostgreSQL • UI skeleton only (no backend yet)
+      </footer>
+    </main>
+  </div>
+
+	<!-- COURSE MODAL -->
+ 	<div class="modal hidden" id="courseModal" aria-hidden="true">
+    	<div class="modal-overlay" data-close="courseModal"></div>
+
+    	<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="courseModalTitle">
+			<div class="modal-header">
+        	<h3 id="courseModalTitle">Add Course</h3>
+        	<button class="icon-btn" type="button" data-close="courseModal" aria-label="Close">✕</button>
+      	</div>
+			<form class="form" id="courseForm">
+        	<label>Course Code / Name
+          	<input
+            class="input"
+            id="courseName"
+            name="courseName"
+            type="text"
+            placeholder="CS 3050 — Algorithms"
+            required/>
+        </label>
+
+        	<label>
+          Instructor (optional)
+          <input
+            class="input"
+            id="courseInstructor"
+            name="courseInstructor"
+            type="text"
+            placeholder="Dr. Smith"/>
+        </label>
+
+        	<label>
+          Term (optional)
+          <input
+            class="input"
+            id="courseTerm"
+            name="courseTerm"
+            type="text"
+            placeholder="Spring 2026"/>
+        </label>
+
+        	<div class="modal-actions" style="justify-content: space-between; width: 100%;">
+                <button class="danger-btn hidden" type="button" id="btnDeleteCourse">Delete</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="secondary" type="button" data-close="courseModal">Cancel</button>
+                    <button class="primary" type="submit">Save Course</button>
+                </div>
+        	</div>
+
+        	<p class="muted small-text" id="courseFormMsg"></p>
+      </form>
+    	</div>
+  	</div>
+
+  	<!-- ASSIGNMENT MODAL -->
+  	<div class="modal hidden" id="assignmentModal" aria-hidden="true">
+    	<div class="modal-overlay" data-close="assignmentModal"></div>
+
+    	<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="assignmentModalTitle">
+      		<div class="modal-header">
+        	<h3 id="assignmentModalTitle">Add Assignment</h3>
+        	<button class="icon-btn" type="button" data-close="assignmentModal" aria-label="Close">✕</button>
+      		</div>
+			
+      	<form class="form" id="assignmentForm">
+        	<label>
+          	Title
+          	<input
+            class="input"
+            id="assignTitle"
+            name="assignTitle"
+            type="text"
+            placeholder="Lab Report Draft"
+            required/>
+        	</label>
+
+        	<label>
+          	Course
+          	<select class="select" id="assignCourse" name="assignCourse" required>
+            	<option value="">Select a course...</option>
+          	</select>
+        	</label>
+
+        	<div class="two-input">
+          		<label>
+            	Due Date
+            	<input class="input" id="assignDueDate" name="assignDueDate" type="date" required />
+          		</label>
+
+          		<label>
+            	Due Time
+            	<input
+              class="input"
+              id="assignDueTime"
+              name="assignDueTime"
+              type="time"
+              value="23:59"
+              required
+            />
+          		</label>
+        	</div>
+
+        	<div class="two-input">
+          		<label>
+           	 	Priority (1-5)
+            		<select class="select" id="assignPriority" name="assignPriority" required>
+              			<option value="5">5 (Highest)</option>
+              			<option value="4">4</option>
+              			<option value="3" selected>3</option>
+              			<option value="2">2</option>
+              			<option value="1">1 (Lowest)</option>
+           	 		</select>
+          		</label>
+
+          		<label>
+            		Status
+            		<select class="select" id="assignStatus" name="assignStatus" required>
+              			<option>Not Started</option>
+             			<option>In Progress</option>
+             		 	<option>Submitted</option>
+              			<option>Complete</option>
+            		</select>
+          		</label>
+        	</div>
+
+        	<label>
+          		Estimated Hours (optional)
+          		<input
+            class="input"
+            id="assignEstHours"
+            name="assignEstHours"
+            type="number"
+            min="0"
+            step="0.5"
+            placeholder="2.5"/>
+        	</label>
+
+            <div class="modal-actions" style="justify-content: space-between; width: 100%;">
+                <button class="danger-btn hidden" type="button" id="btnDeleteAssignment">Delete</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="secondary" type="button" data-close="assignmentModal">Cancel</button>
+                    <button class="primary" type="submit">Save Assignment</button>
+                </div>
+            </div>
+
+        	<p class="muted small-text" id="assignmentFormMsg"></p>
+      	</form>
+    	</div>
+  	</div>
+
+	<!-- STUDY SESSION MODAL -->
+  	<div class="modal hidden" id="sessionModal" aria-hidden="true">
+    <div class="modal-overlay" data-close="sessionModal"></div>
+
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
+      <div class="modal-header">
+        <h3 id="sessionModalTitle">Plan Study Session</h3>
+        <button class="icon-btn" type="button" data-close="sessionModal" aria-label="Close">✕</button>
+      </div>
+	
+      <form class="form" id="sessionForm">
+        <label>
+          Title
+          <input
+            class="input"
+            id="sessionTitle"
+            name="sessionTitle"
+            type="text"
+            placeholder="Chapter 4 + practice problems"
+            required
+          />
+        </label>
+
+        <label>
+          Course (optional)
+          <select class="select" id="sessionCourse" name="sessionCourse">
+            <option value="">(Optional) Select a course...</option>
+          </select>
+        </label>
+
+        <div class="two-input">
+          <label>
+            Date
+            <input class="input" id="sessionDate" name="sessionDate" type="date" required />
+          </label>
+
+          <label>
+            Start Time
+            <input
+              class="input"
+              id="sessionStartTime"
+              name="sessionStartTime"
+              type="time"
+              value="18:00"
+              required
+            />
+          </label>
+        </div>
+
+        <div class="two-input">
+          <label>
+            Duration (minutes)
+            <input
+              class="input"
+              id="sessionDuration"
+              name="sessionDuration"
+              type="number"
+              min="15"
+              step="15"
+              value="60"
+              required
+            />
+          </label>
+
+          <label>
+            Session Type
+            <select class="select" id="sessionType" name="sessionType" required>
+              <option value="Study" selected>Study</option>
+              <option value="Review">Review</option>
+              <option value="Reading">Reading</option>
+              <option value="Practice">Practice</option>
+              <option value="Group Session">Group Session</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Notes (optional)
+          <input
+            class="input"
+            id="sessionNotes"
+            name="sessionNotes"
+            type="text"
+            placeholder="Focus on problems 1–10"
+          />
+        </label>
+
+          <div class="modal-actions" style="justify-content: space-between; width: 100%;">
+              <button class="danger-btn hidden" type="button" id="btnDeleteSession">Delete</button>
+              <div style="display: flex; gap: 10px;">
+                  <button class="secondary" type="button" data-close="sessionModal">Cancel</button>
+                  <button class="primary" type="submit">Save Session</button>
+              </div>
+          </div>
+
+        <p class="muted small-text" id="sessionFormMsg"></p>
+      </form>
+    </div>
+  </div>
+	
+	<!-- REGISTER MODAL -->
+	<div class="modal hidden" id="registerModal" aria-hidden="true">
+  		<div class="modal-overlay" data-close="registerModal"></div>
+
+  		<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="registerModalTitle">
+    		<div class="modal-header">
+      			<h3 id="registerModalTitle">Create Account</h3>
+      			<button class="icon-btn" type="button" data-close="registerModal" aria-label="Close">✕</button>
+    		</div>
+
+    		<form class="form" id="registerForm">
+      			<label>Name<input class="input" id="regName" name="regName" type="text" placeholder="Your name" required />
+      			</label>
+
+      			<label>Email<input class="input" id="regEmail" name="regEmail" type="email" placeholder="you@school.edu" required />
+      			</label>
+
+      			<label>Password<input class="input" id="regPassword" name="regPassword" type="password" placeholder="Create a password" required />
+      			</label>
+
+      			<div class="modal-actions">
+        			<button class="secondary" type="button" data-close="registerModal">Cancel</button>
+        			<button class="primary" type="submit">Create Account</button>
+      			</div>
+
+      			<p class="muted small-text" id="registerMsg"></p>
+    		</form>
+  		</div>
+	</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

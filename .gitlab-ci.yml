@@ -1,0 +1,65 @@
+stages:
+  - test
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  DB_HOST: postgres
+  DB_PORT: 5432
+  DB_NAME: studytracker
+  DB_USERNAME: postgres
+  DB_PASSWORD: postgres
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://$DB_HOST:$DB_PORT/$DB_NAME"
+  SPRING_DATASOURCE_USERNAME: $DB_USERNAME
+  SPRING_DATASOURCE_PASSWORD: $DB_PASSWORD
+
+backend_test:
+  image: maven:3.9-eclipse-temurin-17
+  stage: test
+  services:
+    - postgres:17
+  variables:
+    POSTGRES_DB: studytracker
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+  script:
+    - cd backend
+    - mvn clean test
+  cache:
+    paths:
+      - .m2/repository
+  artifacts:
+    when: always
+    reports:
+      junit: backend/target/surefire-reports/TEST-*.xml
+
+frontend_test:
+  image: mcr.microsoft.com/playwright:v1.58.2-noble
+  stage: test
+
+  services:
+    - postgres:17
+
+  variables:
+    POSTGRES_DB: studytracker
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+  script:
+    - apt-get update && apt-get install -y openjdk-17-jdk
+    - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+
+    - cd backend
+    - chmod +x mvnw
+    - ./mvnw spring-boot:run &
+    - sleep 30
+    - cd ..
+
+    - cd frontend
+    - npm ci
+    - npx playwright test
